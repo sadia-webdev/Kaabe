@@ -129,7 +129,7 @@ export const message = pgTable("message", {
   id: text("id").primaryKey(),
   content: text("content").notNull(),
   role: text("role").notNull(),
-
+  isUnanswered: boolean("is_unanswered").default(false).notNull(),
   conversationId: text("conversation_id")
     .notNull()
     .references(() => conversation.id, { onDelete: "cascade" }),

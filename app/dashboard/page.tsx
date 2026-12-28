@@ -74,22 +74,22 @@ export default async function DashboardPage() {
   since.setDate(since.getDate() - (DAYS - 1));
   since.setHours(0, 0, 0, 0);
 
- const rawTrend = await db
-   .select({
-     day: sql<string>`date_trunc('day', ${message.createdAt})::date`.as("day"),
-     count: count(),
-   })
-   .from(message)
-   .innerJoin(conversation, eq(message.conversationId, conversation.id))
-   .where(
-     and(
-       eq(conversation.businessId, currentBusiness.id),
-       eq(message.role, "user"),
-       gte(message.createdAt, since),
-     ),
-   )
-   .groupBy(sql`date_trunc('day', ${message.createdAt})`)
-   .orderBy(sql`date_trunc('day', ${message.createdAt})`);
+  const rawTrend = await db
+    .select({
+      day: sql<string>`date_trunc('day', ${message.createdAt})::date`.as("day"),
+      count: count(),
+    })
+    .from(message)
+    .innerJoin(conversation, eq(message.conversationId, conversation.id))
+    .where(
+      and(
+        eq(conversation.businessId, currentBusiness.id),
+        eq(message.role, "user"),
+        gte(message.createdAt, since),
+      ),
+    )
+    .groupBy(sql`date_trunc('day', ${message.createdAt})`)
+    .orderBy(sql`date_trunc('day', ${message.createdAt})`);
 
   const trendMap = new Map(
     rawTrend.map((row) => [new Date(row.day).toDateString(), row.count]),
@@ -298,7 +298,7 @@ export default async function DashboardPage() {
               </p>
             </div>
             <Link
-              href='/dashboard/chat'
+              href='/dashboard/conversations'
               className='text-xs font-semibold text-neutral-600 hover:text-black hover:underline'
             >
               View all
@@ -320,7 +320,7 @@ export default async function DashboardPage() {
               recentConversations.map((chat) => (
                 <Link
                   key={chat.id}
-                  href={`/dashboard/chat/${chat.id}`}
+                  href={`/dashboard/conversations/${chat.id}`}
                   className='group flex items-center justify-between py-3.5 transition hover:bg-neutral-50/80 rounded-xl px-2 -mx-2'
                 >
                   <div className='flex items-center gap-3'>

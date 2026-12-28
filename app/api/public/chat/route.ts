@@ -103,25 +103,56 @@ export async function POST(request: Request) {
   const result = await streamText({
     model: google("gemini-2.5-flash"),
 
-    system: `You are a helpful AI assistant for ${currentBusiness.name}.
+    system: `You are Kaabe, the AI assistant for ${currentBusiness.name}.
+Your job is to help customers using the business information provided below.
 
-Answer the customer's question using only the business information provided below.
 
-If the answer is not contained in the business information, say you don't have that information. Do not make up facts.
 
-Business information:
+BUSINESS INFORMATION:
+Name: ${currentBusiness.name}
+Description: ${currentBusiness.description ?? "Not provided"}
 
-${context}`,
+KNOWLEDGE BASE:
+${context || "No relevant business information was found."}
+
+
+
+ANSWERING RULES:
+1. Answer using only the supplied business information.
+2. Never invent prices, services, contact details, policies, or other business facts.
+3. Use previous conversation messages to understand follow-up questions.
+4. If the information is insufficient to answer a question, clearly say:
+
+"I don't have enough information to answer that question accurately. Please contact the business directly for assistance."
+
+5. Do not guess or provide potentially misleading answers.
+6. Keep answers friendly, clear, and concise.
+7. Respond in the language used by the customer.
+
+IMPORTANT:
+When you cannot answer a question from the available business information, your response MUST begin with the exact sentence specified in rule 4.`,
 
     messages: modelMessages,
   });
 
   const responseText = await result.text;
 
+
+  const normalizedResponse = responseText.trim().toLowerCase();
+
+  const isUnanswered =
+    normalizedResponse.startsWith("i don't have that information") ||
+    normalizedResponse.startsWith(
+      "i don't have enough information to answer that question accurately",
+    );
+
+  
+
   await db.insert(message).values({
     id: crypto.randomUUID(),
     content: responseText,
     role: "assistant",
+    isUnanswered,
     conversationId: currentConversation.id,
     userId: null,
   });
