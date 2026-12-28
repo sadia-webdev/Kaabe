@@ -5,7 +5,7 @@ import {
   FileText,
   MessageSquare,
   MessagesSquare,
-  Plus
+  Plus,
 } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -15,6 +15,7 @@ import { MessageTrendChart } from "@/components/message-trend-chart";
 import { db } from "@/db/drizzle";
 import { business, conversation, document, message } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { PublicChatCard } from "@/components/public-chat-card";
 
 export default async function DashboardPage() {
   const session = await auth.api.getSession({
@@ -40,12 +41,13 @@ export default async function DashboardPage() {
   const conversationCount = await db
     .select({ count: count() })
     .from(conversation)
-    .where(eq(conversation.userId, session.user.id));
+    .where(eq(conversation.businessId, currentBusiness.id));
 
   const messageCount = await db
     .select({ count: count() })
     .from(message)
-    .where(eq(message.userId, session.user.id));
+    .innerJoin(conversation, eq(message.conversationId, conversation.id))
+    .where(eq(conversation.businessId, currentBusiness.id));
 
   const documentCount = await db
     .select({ count: count() })
@@ -62,47 +64,48 @@ export default async function DashboardPage() {
   const recentConversations = await db
     .select()
     .from(conversation)
-    .where(eq(conversation.userId, session.user.id))
+    .where(eq(conversation.businessId, currentBusiness.id))
     .orderBy(desc(conversation.updatedAt))
     .limit(5);
 
+  const DAYS = 14; // swap to 7 or 30 whenever you want
 
+  const since = new Date();
+  since.setDate(since.getDate() - (DAYS - 1));
+  since.setHours(0, 0, 0, 0);
 
-    const DAYS = 14; // swap to 7 or 30 whenever you want
+ const rawTrend = await db
+   .select({
+     day: sql<string>`date_trunc('day', ${message.createdAt})::date`.as("day"),
+     count: count(),
+   })
+   .from(message)
+   .innerJoin(conversation, eq(message.conversationId, conversation.id))
+   .where(
+     and(
+       eq(conversation.businessId, currentBusiness.id),
+       eq(message.role, "user"),
+       gte(message.createdAt, since),
+     ),
+   )
+   .groupBy(sql`date_trunc('day', ${message.createdAt})`)
+   .orderBy(sql`date_trunc('day', ${message.createdAt})`);
 
-    const since = new Date();
-    since.setDate(since.getDate() - (DAYS - 1));
-    since.setHours(0, 0, 0, 0);
+  const trendMap = new Map(
+    rawTrend.map((row) => [new Date(row.day).toDateString(), row.count]),
+  );
 
-    const rawTrend = await db
-      .select({
-        day: sql<string>`date_trunc('day', ${message.createdAt})::date`.as(
-          "day",
-        ),
-        count: count(),
-      })
-      .from(message)
-      .where(
-        and(eq(message.userId, session.user.id), gte(message.createdAt, since)),
-      )
-      .groupBy(sql`date_trunc('day', ${message.createdAt})`)
-      .orderBy(sql`date_trunc('day', ${message.createdAt})`);
-
-    const trendMap = new Map(
-      rawTrend.map((row) => [new Date(row.day).toDateString(), row.count]),
-    );
-
-    const messageTrend = Array.from({ length: DAYS }, (_, i) => {
-      const date = new Date(since);
-      date.setDate(date.getDate() + i);
-      return {
-        date: date.toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-        }),
-        count: trendMap.get(date.toDateString()) ?? 0,
-      };
-    });
+  const messageTrend = Array.from({ length: DAYS }, (_, i) => {
+    const date = new Date(since);
+    date.setDate(date.getDate() + i);
+    return {
+      date: date.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      }),
+      count: trendMap.get(date.toDateString()) ?? 0,
+    };
+  });
 
   return (
     <main className='min-h-screen space-y-8 bg-neutral-50/50 p-6 md:p-10'>
@@ -144,8 +147,6 @@ export default async function DashboardPage() {
           </Link>
         </div>
       </div>
-
-    
 
       {/* Primary Analytics Stats */}
       <div className='grid gap-5 md:grid-cols-3'>
@@ -207,6 +208,12 @@ export default async function DashboardPage() {
           </div>
         </div>
       </div>
+
+      <PublicChatCard
+        businessId={currentBusiness.id}
+        slug={currentBusiness.slug}
+        isPublished={currentBusiness.isPublished}
+      />
 
       <section className='space-y-4'>
         <div>
@@ -317,7 +324,6 @@ export default async function DashboardPage() {
                   className='group flex items-center justify-between py-3.5 transition hover:bg-neutral-50/80 rounded-xl px-2 -mx-2'
                 >
                   <div className='flex items-center gap-3'>
-                    
                     <div>
                       <p className='text-sm font-semibold text-neutral-800 group-hover:text-black line-clamp-1'>
                         {chat.title || "Untitled Conversation"}

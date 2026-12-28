@@ -6,8 +6,9 @@ import {
   ChevronsUpDown,
   LayoutDashboard,
   LogOut,
-  MessageSquare,
+  MessagesSquare,
   Settings,
+  SquarePen
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -37,7 +38,12 @@ import { signOut } from "@/lib/auth-client";
 
 const navigation = [
   { title: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { title: "New chat", href: "/dashboard/chat", icon: MessageSquare },
+  { title: "New chat", href: "/dashboard/chat", icon: SquarePen },
+  {
+    title: "Customer Conversations",
+    href: "/dashboard/conversations",
+    icon: MessagesSquare,
+  },
   { title: "Knowledge", href: "/dashboard/knowledge", icon: BookOpen },
   { title: "Analytics", href: "/dashboard/analytics", icon: BarChart3 },
   { title: "Settings", href: "/dashboard/settings", icon: Settings },
@@ -97,7 +103,7 @@ export function AppSidebar({ user, conversations }: AppSidebarProps) {
                     tooltip={item.title}
                   >
                     <Link className='flex gap-2' href={item.href}>
-                      <item.icon className='text-accent/60' />
+                      <item.icon className='text-accent/60'  />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>

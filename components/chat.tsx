@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, UIMessage } from "ai";
+import { MessageSquare } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type ChatProps = {
   conversationId: string;
@@ -25,9 +26,10 @@ export default function Chat({
     useState(conversationId);
 
   const router = useRouter();
-  const [isNewChat] = useState(initialMessages.length === 0);
+  const isNewChat = initialMessages.length === 0;
+  const hasSentFirstMessage = useRef(false);
 
-  const { messages, sendMessage, setMessages } = useChat({
+  const { messages, sendMessage, setMessages, status, error, stop } = useChat({
     messages: initialMessages,
     transport: new DefaultChatTransport({
       api,
@@ -95,36 +97,99 @@ export default function Chat({
     };
   }, [api, body.slug, conversationId, setMessages]);
 
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+    });
+  }, [messages]);
+
+  useEffect(() => {
+    if (isNewChat && hasSentFirstMessage.current && status === "ready") {
+      hasSentFirstMessage.current = false;
+      router.refresh();
+    }
+  }, [status, isNewChat, router]);
+
   return (
     <div className='flex  min-h-screen p-12'>
       <div className='container  mx-auto flex flex-col'>
         {/* messages */}
         <div className='flex-1 mb-10  overflow-y-auto'>
-          {messages.map((message, i) => (
-            <div
-              key={`${message.id}-${i}`}
-              className={
-                message.role === "user"
-                  ? "flex justify-end"
-                  : "flex justify-start"
-              }
-            >
+          {messages.length === 0 && !isLoadingHistory && (
+            <div className='flex h-full flex-col items-center justify-center text-center'>
+              <div className='mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 text-2xl'>
+              <MessageSquare />
+              </div>
+
+              <h2 className='text-xl font-semibold text-gray-900'>
+                How can I help you today?
+              </h2>
+
+              <p className='mt-2 max-w-sm text-sm text-gray-500'>
+                Ask me anything. I am here to help you find the information you
+                need.
+              </p>
+            </div>
+          )}
+
+          {messages.map((message, i) => {
+            const isUser = message.role === "user";
+
+            return (
               <div
-                className={`max-w-md rounded-lg px-6 py-1 ${
-                  message.role === "user"
-                    ? "bg-accent text-white"
-                    : "text-accent"
+                key={message.id}
+                className={`mb-6 flex ${
+                  isUser ? "justify-end" : "justify-start"
                 }`}
               >
-                {message.parts.map((part, i) =>
-                  part.type === "text" ? <div key={i}>{part.text}</div> : null,
-                )}
+                <div
+                  className={`max-w-[85%] rounded-2xl px-5 py-3 sm:max-w-[75%] ${
+                    isUser
+                      ? "rounded-br-sm bg-accent text-white"
+                      : "rounded-bl-sm border bg-gray-50 text-gray-800"
+                  }`}
+                >
+                  <p className='mb-2 text-xs font-semibold opacity-60'>
+                    {isUser ? "You" : "Kaabe"}
+                  </p>
+
+                  {message.parts.map((part, index) =>
+                    part.type === "text" ? (
+                      <p
+                        key={index}
+                        className='whitespace-pre-wrap wrap-break-word text-sm leading-7'
+                      >
+                        {part.text}
+                      </p>
+                    ) : null,
+                  )}
+                </div>
+              </div>
+            );
+          })}
+
+          {status === "submitted" && (
+            <div className='mb-6 flex justify-start'>
+              <div className='rounded-2xl rounded-bl-sm border bg-gray-50 px-5 py-3'>
+                <p className='text-xs font-semibold text-gray-500'>Kaabe</p>
+                <p className='mt-1 animate-pulse text-sm text-gray-500'>
+                  Thinking...
+                </p>
               </div>
             </div>
-          ))}
+          )}
+
+          <div ref={messagesEndRef} />
         </div>
 
         {/* form */}
+        {error && (
+          <p className='mb-3 text-sm text-red-500'>
+            Something went wrong: {error.message}
+          </p>
+        )}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -142,29 +207,47 @@ export default function Chat({
             );
 
             if (isNewChat && api === "/api/chat") {
-              setTimeout(() => {
-                router.refresh();
-              }, 500);
+              hasSentFirstMessage.current = true;
             }
             setInput("");
           }}
           className='flex items-end   gap-2 my-6'
         >
-          <Input
-            className='py-6 focus:border-0 rounded-full bg-white text-accent'
-            type='text'
-            placeholder='ask anything'
+          <textarea
+            rows={1}
+            placeholder='Message Kaabe...'
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
+            className='min-h-12 max-h-36 flex-1 resize-y rounded-2xl border bg-white px-4 py-3 text-sm text-accent outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20'
           />
 
-          <Button
-            type='submit'
-            disabled={isLoadingHistory}
-            className='cursor-pointer bg-accent px-6 py-6 hover:bg-accent/80'
-          >
-            {isLoadingHistory ? "Loading..." : "Send"}
-          </Button>
+          <div className='flex gap-2'>
+            {status === "streaming" && (
+              <Button type='button' variant='outline' onClick={stop}>
+                Stop
+              </Button>
+            )}
+
+            <Button
+              type='submit'
+              disabled={isLoadingHistory || status !== "ready" || !input.trim()}
+              className='cursor-pointer bg-accent px-6 py-6 hover:bg-accent/80'
+            >
+              {isLoadingHistory
+                ? "Loading..."
+                : status === "submitted"
+                  ? "Thinking..."
+                  : status === "streaming"
+                    ? "Generating..."
+                    : "Send"}
+            </Button>
+          </div>
         </form>
       </div>
     </div>
