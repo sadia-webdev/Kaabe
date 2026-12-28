@@ -1,6 +1,6 @@
 import { db } from "@/db/drizzle";
 import { business } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import Chat from "@/components/chat";
 
@@ -14,7 +14,7 @@ export default async function CustomerChatPage({
   const result = await db
     .select()
     .from(business)
-    .where(eq(business.slug, slug))
+    .where(and(eq(business.slug, slug), eq(business.isPublished, true)))
     .limit(1);
 
   if (result.length === 0) {
@@ -23,14 +23,14 @@ export default async function CustomerChatPage({
 
   const currentBusiness = result[0];
 
- const conversationId = crypto.randomUUID();
+  const conversationId = crypto.randomUUID();
 
- return (
-   <Chat
-     conversationId={conversationId}
-     initialMessages={[]}
-     api='/api/public/chat'
-     body={{ slug: currentBusiness.slug }}
-   />
- );
+  return (
+    <Chat
+      conversationId={conversationId}
+      initialMessages={[]}
+      api='/api/public/chat'
+      body={{ slug: currentBusiness.slug }}
+    />
+  );
 }

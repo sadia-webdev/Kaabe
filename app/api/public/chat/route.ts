@@ -4,7 +4,7 @@ import { searchDocuments } from "@/lib/search";
 import { convertToModelMessages, streamText, UIMessage } from "ai";
 import { google } from "@ai-sdk/google";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 export async function POST(request: Request) {
   const {
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   const businessResult = await db
     .select()
     .from(business)
-    .where(eq(business.slug, slug))
+    .where(and(eq(business.slug, slug), eq(business.isPublished, true)))
     .limit(1);
 
   if (businessResult.length === 0) {
@@ -93,16 +93,12 @@ export async function POST(request: Request) {
 
   const results = await searchDocuments(textPart.text, currentBusiness.id);
 
-
-
   const context = results
     .map((result) => result.metadata?.text)
     .filter(Boolean)
     .join("\n\n");
 
-
-    const modelMessages = await convertToModelMessages(messages);
-
+  const modelMessages = await convertToModelMessages(messages);
 
   const result = await streamText({
     model: google("gemini-2.5-flash"),
