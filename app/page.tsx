@@ -75,8 +75,6 @@ export default async function HomePage() {
 
 
 
-
-
   return (
     <main className='min-h-screen bg-neutral-50 text-neutral-950'>
       {/* Navbar */}

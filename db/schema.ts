@@ -73,6 +73,7 @@ export const business = pgTable("business", {
   phone: text("phone"),
   email: text("email"),
   slug: text("slug").notNull().unique(),
+  isPublished: boolean("is_published").default(false).notNull(),
   userId: text("user_id")
     .notNull()
     .unique()
@@ -92,6 +93,13 @@ export const document = pgTable("document", {
   businessId: text("business_id")
     .notNull()
     .references(() => business.id, { onDelete: "cascade" }),
+
+  // R2 storage
+  storageKey: text("storage_key"),
+
+  // Ingestion status
+  status: text("status").default("pending").notNull(),
+  errorMessage: text("error_message"),
 
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")

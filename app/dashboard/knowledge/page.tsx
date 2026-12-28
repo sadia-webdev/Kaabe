@@ -1,72 +1,39 @@
-import { BookOpen, FileText, Upload } from "lucide-react";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { uploadDocument } from "./actions";
-import { Input } from "@base-ui/react";
+
+import { FileText } from "lucide-react";
+import { KnowledgeUploader } from "./knowledge-uploader";
+import { KnowledgeDocuments } from "./knowledge-documents";
 
 export default function KnowledgePage() {
   return (
-    <main className='mx-auto w-full max-w-5xl space-y-8 py-6'>
+    <main className='mx-auto w-full min-w-0 max-w-5xl space-y-6 px-4 py-4 sm:space-y-8 sm:px-6 sm:py-6 lg:px-8'>
       {/* Header */}
-      <div className='flex items-center justify-between gap-4'>
-        <div>
-          <h1 className='text-2xl font-semibold tracking-tight'>
-            Knowledge base
-          </h1>
-          <p className='mt-1 text-sm text-muted-foreground'>
-            Give Kaabe the information it needs to answer your customers.
-          </p>
-        </div>
+      <div>
+        <h1 className='text-2xl font-semibold tracking-tight'>
+          Knowledge base
+        </h1>
 
-       
+        <p className='mt-1 text-sm text-muted-foreground'>
+          Manage the information Kaabe uses to answer your customers.
+        </p>
       </div>
 
-      {/* Empty state */}
-      <form action={uploadDocument}>
-        <Card className='border-dashed'>
-          <CardContent className='flex min-h-105 flex-col items-center justify-center text-center'>
-            <div className='mb-5 flex size-14 items-center justify-center rounded-xl bg-muted'>
-              <BookOpen className='size-7 text-muted-foreground' />
-            </div>
+      {/* Upload */}
+      <KnowledgeUploader />
 
-            <h2 className='text-lg font-semibold'>
-              Upload your business knowledge
-            </h2>
+      {/* Documents */}
+      <KnowledgeDocuments />
 
-            <p className='mt-2 max-w-md text-sm leading-6 text-muted-foreground'>
-              Upload a PDF containing your menu, services, policies, FAQs, or
-              other business information.
-            </p>
-            
-            <div className='mt-6'>
-              <Input
-                type='file'
-                name='file'
-                accept='application/pdf'
-                required
-                className="pl-28"
-              />
-            </div>
-
-            <Button type='submit' className='mt-6 bg-accent hover:bg-accent/80'>
-              <Upload className='mr-2 size-4' />
-              Upload document
-            </Button>
-          </CardContent>
-        </Card>
-      </form>
-
-      {/* What can be uploaded */}
+      {/* Supported content */}
       <div>
         <h2 className='mb-4 text-sm font-medium'>What can you add?</h2>
 
-        <div className='grid gap-4 sm:grid-cols-3'>
+        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
           <Card>
             <CardHeader>
               <FileText className='mb-2 size-5 text-accent' />

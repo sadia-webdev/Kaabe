@@ -23,22 +23,20 @@ export default async function DashboardLayout({
     redirect("/sign-in");
   }
 
-
   const conversations = await db
     .select()
     .from(conversation)
     .where(eq(conversation.userId, session.user.id))
     .orderBy(desc(conversation.updatedAt));
 
-
   return (
     <SidebarProvider>
       <AppSidebar user={session.user} conversations={conversations} />
 
-      <main className='flex flex-1 flex-col text-gray-800 bg-white'>
+      <main className='flex min-w-0 flex-1 flex-col bg-white text-gray-800'>
         <SidebarToggle />
 
-        <div className='flex-1 p-4'>{children}</div>
+        <div className='min-w-0 flex-1 p-3 sm:p-4 lg:p-6'>{children}</div>
       </main>
     </SidebarProvider>
   );
