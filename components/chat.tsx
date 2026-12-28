@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, UIMessage } from "ai";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type ChatProps = {
   conversationId: string;
@@ -21,16 +21,79 @@ export default function Chat({
   body = {},
 }: ChatProps) {
   const [input, setInput] = useState("");
+  const [activeConversationId, setActiveConversationId] =
+    useState(conversationId);
 
   const router = useRouter();
   const [isNewChat] = useState(initialMessages.length === 0);
 
-  const { messages, sendMessage } = useChat({
+  const { messages, sendMessage, setMessages } = useChat({
     messages: initialMessages,
     transport: new DefaultChatTransport({
       api,
     }),
   });
+
+  const [isLoadingHistory, setIsLoadingHistory] = useState(
+    api === "/api/public/chat" && typeof body.slug === "string",
+  );
+
+  useEffect(() => {
+    if (api !== "/api/public/chat") return;
+
+    const slugValue = body.slug;
+
+    if (typeof slugValue !== "string" || !slugValue) return;
+
+    const slug: string = slugValue;
+
+    let cancelled = false;
+
+    async function loadHistory() {
+      const storageKey = `kaabe-chat-${slug}`;
+      const savedId = localStorage.getItem(storageKey);
+      const activeId = savedId || conversationId;
+
+      setActiveConversationId(activeId);
+
+      if (!savedId) {
+        localStorage.setItem(storageKey, activeId);
+      }
+
+      try {
+        const params = new URLSearchParams({
+          slug,
+          conversationId: activeId,
+        });
+
+        const response = await fetch(
+          `/api/public/chat/history?${params.toString()}`,
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to load conversation history");
+        }
+
+        const history = await response.json();
+
+        if (!cancelled) {
+          setMessages(history);
+        }
+      } catch (error) {
+        console.error("Could not restore chat history:", error);
+      } finally {
+        if (!cancelled) {
+          setIsLoadingHistory(false);
+        }
+      }
+    }
+
+    loadHistory();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [api, body.slug, conversationId, setMessages]);
 
   return (
     <div className='flex  min-h-screen p-12'>
@@ -72,7 +135,7 @@ export default function Chat({
               { text: input },
               {
                 body: {
-                  conversationId,
+                  conversationId: activeConversationId,
                   ...body,
                 },
               },
@@ -97,9 +160,10 @@ export default function Chat({
 
           <Button
             type='submit'
+            disabled={isLoadingHistory}
             className='cursor-pointer bg-accent px-6 py-6 hover:bg-accent/80'
           >
-            send
+            {isLoadingHistory ? "Loading..." : "Send"}
           </Button>
         </form>
       </div>
