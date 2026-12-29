@@ -22,15 +22,12 @@ export function PublicChatCard({
   const [isPending, startTransition] = useTransition();
   const [copied, setCopied] = useState(false);
 
-  const publicUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/chat/${slug}`
-      : `/chat/${slug}`;
+  const publicUrl = `/chat/${slug}`;
 
   async function copyUrl() {
     try {
       await navigator.clipboard.writeText(
-        `${window.location.origin}/chat/${slug}`,
+        `${window.location.origin}${publicUrl}`,
       );
 
       setCopied(true);
@@ -71,7 +68,7 @@ export function PublicChatCard({
         <span
           className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${
             published
-              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              ? "bg-green-500/10 text-green-700 dark:text-green-400"
               : "bg-muted text-muted-foreground"
           }`}
         >
@@ -84,7 +81,7 @@ export function PublicChatCard({
           Your public URL
         </label>
 
-        <div className='mt-2 flex flex-col gap-2 sm:flex-row'>
+        <div className='mt-2 flex flex-col  items-center gap-2 sm:flex-row'>
           <div className='min-w-0 flex-1 truncate rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground'>
             {publicUrl}
           </div>
@@ -92,6 +89,7 @@ export function PublicChatCard({
           <Button
             type='button'
             variant='outline'
+            className="text-foreground"
             onClick={copyUrl}
             disabled={!published}
           >

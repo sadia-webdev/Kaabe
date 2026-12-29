@@ -35,3 +35,52 @@ export async function updateBusinessPublishing(
 
   return updatedBusiness.isPublished;
 }
+
+export async function updateBusinessProfile(data: {
+  name: string;
+  description: string;
+  phone: string;
+  email: string;
+}) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session?.user) {
+    throw new Error("Unauthorized");
+  }
+
+  const name = data.name.trim();
+  const description = data.description.trim();
+  const phone = data.phone.trim();
+  const email = data.email.trim();
+
+  if (!name) {
+    throw new Error("Business name is required.");
+  }
+
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("Please enter a valid business email.");
+  }
+
+  const [updatedBusiness] = await db
+    .update(business)
+    .set({
+      name,
+      description: description || null,
+      phone: phone || null,
+      email: email || null,
+    })
+    .where(eq(business.userId, session.user.id))
+    .returning({ id: business.id });
+
+  if (!updatedBusiness) {
+    throw new Error("Business profile not found.");
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/settings");
+  revalidatePath("/");
+
+  return { success: true };
+}
