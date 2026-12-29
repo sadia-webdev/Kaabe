@@ -8,7 +8,7 @@ import {
   LogOut,
   MessagesSquare,
   Settings,
-  SquarePen
+  SquarePen,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -66,8 +66,6 @@ type AppSidebarProps = {
   }[];
 };
 
-
-
 export function AppSidebar({ user, conversations }: AppSidebarProps) {
   const pathname = usePathname();
 
@@ -77,14 +75,15 @@ export function AppSidebar({ user, conversations }: AppSidebarProps) {
     href === "/dashboard" ? pathname === href : pathname.startsWith(href);
 
   return (
-    <Sidebar className='text-accent/60  ' collapsible='icon'>
+    <Sidebar collapsible='icon'>
       <SidebarHeader>
         <div className='flex items-center justify-between px-2 py-1.5'>
           <Link href='/' className='flex items-center gap-2'>
             <span className='flex size-6 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground'>
               k
             </span>
-            <span className='text-lg font-semibold tracking-tight group-data-[collapsible=icon]:hidden'>
+            <span className='text-lg font-bold tracking-tight text-sidebar-foreground group-data-[collapsible=icon]:hidden'>
+              {" "}
               kaabe
             </span>
           </Link>
@@ -102,8 +101,11 @@ export function AppSidebar({ user, conversations }: AppSidebarProps) {
                     isActive={isActive(item.href)}
                     tooltip={item.title}
                   >
-                    <Link className='flex gap-2' href={item.href}>
-                      <item.icon className='text-accent/60'  />
+                    <Link
+                      className='flex w-full items-center gap-2'
+                      href={item.href}
+                    >
+                      <item.icon className='text-sidebar-foreground/70' />
                       <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
@@ -126,7 +128,9 @@ export function AppSidebar({ user, conversations }: AppSidebarProps) {
                     tooltip={chat.title}
                     onClick={() => router.push(`/dashboard/chat/${chat.id}`)}
                   >
-                    <span className='truncate text-gray-700'>{chat.title}</span>
+                    <span className='truncate text-sidebar-foreground/80'>
+                      {chat.title}
+                    </span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

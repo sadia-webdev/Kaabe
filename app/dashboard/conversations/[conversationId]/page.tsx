@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 
 import { db } from "@/db/drizzle";
 import { business, conversation, message } from "@/db/schema";
@@ -42,6 +42,7 @@ export default async function CustomerConversationPage({
       and(
         eq(conversation.id, conversationId),
         eq(conversation.businessId, currentBusiness.id),
+        isNull(conversation.userId),
       ),
     )
     .limit(1);
@@ -67,17 +68,17 @@ export default async function CustomerConversationPage({
       <div className='space-y-3'>
         <Link
           href='/dashboard/conversations'
-          className='text-sm text-gray-500 hover:text-gray-900'
+          className='text-sm text-muted-foreground hover:text-foreground'
         >
           ← Back to conversations
         </Link>
 
         <div>
-          <h1 className='text-2xl font-semibold text-gray-900'>
+          <h1 className='text-2xl font-semibold text-foreground'>
             {currentConversation.title}
           </h1>
 
-          <p className='mt-1 text-sm text-gray-500'>
+          <p className='mt-1 text-sm text-muted-foreground'>
             {customerType} · {currentConversation.createdAt.toLocaleString()}
           </p>
         </div>
@@ -86,7 +87,7 @@ export default async function CustomerConversationPage({
       {/* Messages */}
       <div className='space-y-4'>
         {messages.length === 0 ? (
-          <div className='rounded-xl border border-gray-200 p-8 text-center text-gray-500'>
+          <div className='rounded-xl border border-border p-8 text-center text-muted-foreground'>
             No messages in this conversation yet.
           </div>
         ) : (
@@ -101,15 +102,15 @@ export default async function CustomerConversationPage({
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-3 ${
                     isUser
-                      ? "bg-violet-600 text-white"
-                      : "border border-gray-200 bg-gray-50 text-gray-800"
+                      ? "bg-primary text-primary-foreground"
+                      : "border border-border bg-card text-card-foreground"
                   }`}
                 >
                   <p className='mb-1 text-xs font-medium opacity-70'>
                     {isUser ? "Customer" : "Kaabe AI"}
                   </p>
 
-                  <p className='whitespace-pre-wrap break-words text-sm'>
+                  <p className='whitespace-pre-wrap wrap-break-word text-sm'>
                     {msg.content}
                   </p>
 

@@ -25,39 +25,47 @@ export function MessageTrendChart({ data }: { data: TrendPoint[] }) {
         >
           <defs>
             <linearGradient id='messageGradient' x1='0' y1='0' x2='0' y2='1'>
-              <stop offset='5%' stopColor='#7c3aed' stopOpacity={0.25} />
-              <stop offset='95%' stopColor='#7c3aed' stopOpacity={0} />
+              <stop offset='5%' stopColor='var(--primary)' stopOpacity={0.25} />
+              <stop offset='95%' stopColor='var(--primary)' stopOpacity={0} />
             </linearGradient>
           </defs>
+
           <CartesianGrid
             strokeDasharray='3 3'
             vertical={false}
-            stroke='#f0f0f0'
+            stroke='var(--border)'
           />
+
           <XAxis
             dataKey='date'
-            tick={{ fontSize: 12, fill: "#a3a3a3" }}
+            tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
             tickLine={false}
             axisLine={false}
           />
+
           <YAxis
             allowDecimals={false}
-            tick={{ fontSize: 12, fill: "#a3a3a3" }}
+            tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
             tickLine={false}
             axisLine={false}
             width={30}
           />
+
           <Tooltip
             contentStyle={{
+              backgroundColor: "var(--card)",
+              border: "1px solid var(--border)",
               borderRadius: 12,
-              border: "1px solid #e5e5e5",
+              color: "var(--foreground)",
               fontSize: 12,
             }}
+            labelStyle={{ color: "var(--muted-foreground)" }}
           />
+
           <Area
             type='monotone'
             dataKey='count'
-            stroke='#7c3aed'
+            stroke='var(--primary)'
             strokeWidth={2}
             fill='url(#messageGradient)'
           />

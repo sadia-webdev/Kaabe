@@ -1,6 +1,7 @@
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
+import { ThemeProvider } from "@/components/theme-provider";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -14,17 +15,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang='en' className={poppins.variable}>
+    <html lang='en' className={poppins.variable} suppressHydrationWarning>
       <body className='text-secondary font-sans antialiased'>
-        {children}
-        <Toaster
-          toastOptions={{
-            classNames: {
-              success: "bg-green-50 border-green-200 text-green-700",
-              error: "bg-red-50 border-red-200 text-red-700",
-            },
-          }}
-        />
+        <ThemeProvider
+          attribute='class'
+          defaultTheme='system'
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

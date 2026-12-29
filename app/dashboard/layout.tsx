@@ -33,7 +33,7 @@ export default async function DashboardLayout({
     <SidebarProvider>
       <AppSidebar user={session.user} conversations={conversations} />
 
-      <main className='flex min-w-0 flex-1 flex-col bg-white text-gray-800'>
+      <main className='flex min-w-0 flex-1 flex-col bg-background text-gray-800'>
         <SidebarToggle />
 
         <div className='min-w-0 flex-1 p-3 sm:p-4 lg:p-6'>{children}</div>

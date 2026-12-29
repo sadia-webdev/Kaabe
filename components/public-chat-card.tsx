@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useState, useTransition } from "react";
 import { Copy, ExternalLink, Globe, Loader2 } from "lucide-react";
 import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
 import { updateBusinessPublishing } from "@/app/dashboard/actions";
 
@@ -32,6 +32,7 @@ export function PublicChatCard({
       await navigator.clipboard.writeText(
         `${window.location.origin}/chat/${slug}`,
       );
+
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -42,10 +43,8 @@ export function PublicChatCard({
   function togglePublishing() {
     startTransition(async () => {
       try {
-        const result = await updateBusinessPublishing(
-          businessId,
-          !published,
-        );
+        const result = await updateBusinessPublishing(businessId, !published);
+
         setPublished(result);
       } catch (error) {
         console.error("Publishing update failed:", error);
@@ -54,16 +53,16 @@ export function PublicChatCard({
   }
 
   return (
-    <section className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <div className="rounded-xl bg-purple-50 p-3 text-purple-600">
-            <Globe className="h-5 w-5" />
+    <section className='rounded-2xl border border-border bg-card p-6 shadow-xs'>
+      <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+        <div className='flex items-start gap-3'>
+          <div className='rounded-xl bg-primary/10 p-3 text-primary'>
+            <Globe className='h-5 w-5' />
           </div>
 
           <div>
-            <h2 className="font-bold text-neutral-900">Public Chat</h2>
-            <p className="mt-1 text-sm text-neutral-500">
+            <h2 className='font-bold text-foreground'>Public Chat</h2>
+            <p className='mt-1 text-sm text-muted-foreground'>
               Share your AI assistant with your customers.
             </p>
           </div>
@@ -72,54 +71,55 @@ export function PublicChatCard({
         <span
           className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${
             published
-              ? "bg-emerald-50 text-emerald-700"
-              : "bg-neutral-100 text-neutral-600"
+              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              : "bg-muted text-muted-foreground"
           }`}
         >
           {published ? "Published" : "Unpublished"}
         </span>
       </div>
 
-      <div className="mt-6">
-        <label className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+      <div className='mt-6'>
+        <label className='text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
           Your public URL
         </label>
 
-        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-          <div className="min-w-0 flex-1 truncate rounded-xl border bg-neutral-50 px-4 py-3 text-sm text-neutral-700">
+        <div className='mt-2 flex flex-col gap-2 sm:flex-row'>
+          <div className='min-w-0 flex-1 truncate rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground'>
             {publicUrl}
           </div>
 
           <Button
-            type="button"
-            variant="outline"
+            type='button'
+            variant='outline'
             onClick={copyUrl}
             disabled={!published}
           >
-            <Copy className="mr-2 h-4 w-4" />
+            <Copy className='mr-2 h-4 w-4' />
             {copied ? "Copied!" : "Copy URL"}
           </Button>
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-3">
+      <div className='mt-5 flex flex-wrap gap-3'>
         <Button
-          type="button"
+          type='button'
           onClick={togglePublishing}
           disabled={isPending}
-          className="bg-accent hover:bg-accent/90"
+          className='bg-primary text-primary-foreground hover:bg-primary/90'
         >
-          {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {isPending && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
           {published ? "Unpublish Chat" : "Publish Chat"}
         </Button>
 
         {published && (
           <Link
             href={`/chat/${slug}`}
-            target="_blank"
-            className="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            target='_blank'
+            rel='noopener noreferrer'
+            className='inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
           >
-            <ExternalLink className="mr-2 h-4 w-4" />
+            <ExternalLink className='mr-2 h-4 w-4' />
             Preview Chat
           </Link>
         )}
@@ -127,4 +127,3 @@ export function PublicChatCard({
     </section>
   );
 }
-
