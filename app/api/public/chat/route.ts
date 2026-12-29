@@ -214,8 +214,8 @@ When you cannot answer using the available information, your response MUST begin
         }
       },
 
-      onAbort: ({ reason }) => {
-        console.error("[Kaabe] AI generation aborted:", reason);
+      onAbort: ({ steps }) => {
+        console.error("[Kaabe] AI generation aborted. Steps:", steps.length);
       },
     });
 
