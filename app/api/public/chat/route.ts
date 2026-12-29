@@ -3,10 +3,37 @@ import { business, conversation, message } from "@/db/schema";
 import { searchDocuments } from "@/lib/search";
 import { convertToModelMessages, streamText, UIMessage } from "ai";
 import { google } from "@ai-sdk/google";
-
 import { and, eq } from "drizzle-orm";
+import { publicChatRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  const ip = forwardedFor?.split(",")[0]?.trim() || "unknown";
+
+  const { success, limit, remaining, reset } =
+    await publicChatRateLimit.limit(ip);
+
+  if (!success) {
+    return Response.json(
+      {
+        error: "Too many requests. Please try again later.",
+      },
+      {
+        status: 429,
+        headers: {
+          "X-RateLimit-Limit": limit.toString(),
+          "X-RateLimit-Remaining": remaining.toString(),
+          "X-RateLimit-Reset": reset.toString(),
+          "Retry-After": Math.max(
+            1,
+            Math.ceil((reset - Date.now()) / 1000),
+          ).toString(),
+        },
+      },
+    );
+  }
+
   const {
     messages,
     slug,
@@ -137,7 +164,6 @@ When you cannot answer a question from the available business information, your 
 
   const responseText = await result.text;
 
-
   const normalizedResponse = responseText.trim().toLowerCase();
 
   const isUnanswered =
@@ -145,8 +171,6 @@ When you cannot answer a question from the available business information, your 
     normalizedResponse.startsWith(
       "i don't have enough information to answer that question accurately",
     );
-
-  
 
   await db.insert(message).values({
     id: crypto.randomUUID(),
@@ -157,5 +181,11 @@ When you cannot answer a question from the available business information, your 
     userId: null,
   });
 
-  return result.toUIMessageStreamResponse();
+  return result.toUIMessageStreamResponse({
+    headers: {
+      "X-RateLimit-Limit": limit.toString(),
+      "X-RateLimit-Remaining": remaining.toString(),
+      "X-RateLimit-Reset": reset.toString(),
+    },
+  });
 }
