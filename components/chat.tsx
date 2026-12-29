@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, UIMessage } from "ai";
 import { MessageSquare } from "lucide-react";
@@ -113,28 +112,28 @@ export default function Chat({
   }, [status, isNewChat, router]);
 
   return (
-    <div className='flex  min-h-screen p-12'>
+    <div className='flex min-h-screen bg-background p-4 text-foreground sm:p-6 md:p-10'>
       <div className='container  mx-auto flex flex-col'>
         {/* messages */}
-        <div className='flex-1 mb-10  overflow-y-auto'>
+        <div className='mb-10 flex-1 overflow-y-auto'>
           {messages.length === 0 && !isLoadingHistory && (
             <div className='flex h-full flex-col items-center justify-center text-center'>
-              <div className='mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 text-2xl'>
-              <MessageSquare />
+              <div className='mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary'>
+                <MessageSquare />
               </div>
 
-              <h2 className='text-xl font-semibold text-gray-900'>
+              <h2 className='text-xl font-semibold text-foreground'>
                 How can I help you today?
               </h2>
 
-              <p className='mt-2 max-w-sm text-sm text-gray-500'>
+              <p className='mt-2 max-w-sm text-sm text-muted-foreground'>
                 Ask me anything. I am here to help you find the information you
                 need.
               </p>
             </div>
           )}
 
-          {messages.map((message, i) => {
+          {messages.map((message) => {
             const isUser = message.role === "user";
 
             return (
@@ -147,8 +146,8 @@ export default function Chat({
                 <div
                   className={`max-w-[85%] rounded-2xl px-5 py-3 sm:max-w-[75%] ${
                     isUser
-                      ? "rounded-br-sm bg-accent text-white"
-                      : "rounded-bl-sm border bg-gray-50 text-gray-800"
+                      ? "rounded-br-sm bg-primary text-primary-foreground"
+                      : "rounded-bl-sm border border-border bg-card text-card-foreground"
                   }`}
                 >
                   <p className='mb-2 text-xs font-semibold opacity-60'>
@@ -172,9 +171,11 @@ export default function Chat({
 
           {status === "submitted" && (
             <div className='mb-6 flex justify-start'>
-              <div className='rounded-2xl rounded-bl-sm border bg-gray-50 px-5 py-3'>
-                <p className='text-xs font-semibold text-gray-500'>Kaabe</p>
-                <p className='mt-1 animate-pulse text-sm text-gray-500'>
+              <div className='rounded-2xl rounded-bl-sm border border-border bg-card px-5 py-3'>
+                <p className='text-xs font-semibold text-muted-foreground'>
+                  Kaabe
+                </p>
+                <p className='mt-1 animate-pulse text-sm text-muted-foreground'>
                   Thinking...
                 </p>
               </div>
@@ -186,7 +187,7 @@ export default function Chat({
 
         {/* form */}
         {error && (
-          <p className='mb-3 text-sm text-red-500'>
+          <p className='mb-3 text-sm text-destructive'>
             Something went wrong: {error.message}
           </p>
         )}
@@ -224,7 +225,7 @@ export default function Chat({
                 e.currentTarget.form?.requestSubmit();
               }
             }}
-            className='min-h-12 max-h-36 flex-1 resize-y rounded-2xl border bg-white px-4 py-3 text-sm text-accent outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20'
+            className='min-h-12 max-h-36 flex-1 resize-y rounded-2xl border border-input bg-card px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20'
           />
 
           <div className='flex gap-2'>
@@ -237,7 +238,7 @@ export default function Chat({
             <Button
               type='submit'
               disabled={isLoadingHistory || status !== "ready" || !input.trim()}
-              className='cursor-pointer bg-accent px-6 py-6 hover:bg-accent/80'
+              className='cursor-pointer bg-primary px-6 py-6 text-primary-foreground hover:bg-primary/90'
             >
               {isLoadingHistory
                 ? "Loading..."
