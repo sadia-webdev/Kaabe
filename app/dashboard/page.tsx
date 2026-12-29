@@ -6,6 +6,7 @@ import {
   MessageSquare,
   MessagesSquare,
   Plus,
+  SquarePen,
 } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -161,8 +162,8 @@ export default async function DashboardPage() {
             href='/dashboard/chat'
             className='inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90'
           >
-            <Bot className='h-4 w-4' />
-            AI Assistant
+            <SquarePen className='h-4 w-4' />
+            Chat
           </Link>
         </div>
       </div>
@@ -236,7 +237,9 @@ export default async function DashboardPage() {
 
       <section className='space-y-4'>
         <div>
-          <h2 className='text-lg text-foreground  font-semibold'>Message activity</h2>
+          <h2 className='text-lg text-foreground  font-semibold'>
+            Message activity
+          </h2>
           <p className='text-sm text-muted-foreground'>Last {DAYS} days</p>
         </div>
         <div className='rounded-2xl border border-border bg-card p-6'>
