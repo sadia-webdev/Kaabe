@@ -168,7 +168,7 @@ export default async function HomePage() {
                 href='/chat/sahal-restaurant'
                 className='inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card px-6 py-3.5 font-medium text-foreground transition hover:bg-muted'
               >
-                Try the assistant,
+                Try the assistant
               </Link>
             </div>
 
